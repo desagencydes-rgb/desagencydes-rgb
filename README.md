@@ -3,9 +3,7 @@
 </p>
 
 <p align="center">
-  I'm Rayane, an engineering student in Data Engineering and Intelligent Systems at ENSIASD, Morocco.<br>
-  I build AI systems, computer vision, products and the occasional cinematic website,<br>
-  and I keep asking what each of them could become.
+  I'm Rayane, an engineering student in Data Engineering and Intelligent Systems at ENSIASD, Morocco. I build AI systems, computer vision, products and the occasional cinematic website, and I keep asking what each of them could become.
 </p>
 
 <p align="center">
