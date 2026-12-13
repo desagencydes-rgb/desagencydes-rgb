@@ -3,7 +3,7 @@
 
   python scripts/build.py --site ../Playbook/repo --fonts /path/to/fonts
 
-Needs: fonttools, Pillow, numpy. Fonts (OFL, from github.com/google/fonts):
+Needs: fonttools. Fonts (OFL, from github.com/google/fonts):
   Cormorant.ttf  (CormorantGaramond[wght].ttf), Jost.ttf (Jost[wght].ttf)
 Everything is drawn as vector paths (no web fonts), so it renders the same for every visitor.
 GitHub shows README images without scripts or external files: each SVG is self-contained, and
@@ -14,8 +14,8 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import numpy as np
+
+
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--site', required=True)
@@ -161,72 +161,6 @@ def label(text, w=1600, h=90, ink=SAND, line=SAND):
 <path fill="{ink}" d="{d}"/>
 </svg>'''
 
-# ---------------------------------------------------------------- 3. project cards (raster)
-def card(slug, name, line, eyebrow, scene, focal, logo=None, mark=None):
-    W, H = 1000, 560
-    img = Image.open(SITE / f'public/scenes/{scene}-2560.webp').convert('RGB')
-    iw, ih = img.size
-    # a 16:9 crop around the subject, a little tighter than the full frame
-    cw = int(iw * 0.72); ch = int(cw * H / W)
-    cx = min(max(int(focal * iw - cw * 0.42), 0), iw - cw); cy = (ih - ch) // 2
-    img = img.crop((cx, cy, cx + cw, cy + ch)).resize((W, H), Image.LANCZOS)
-    a = np.asarray(img).astype(float)
-    # a shade from the left and the bottom for the words
-    xs = np.linspace(0, 1, W)[None, :, None]; ys = np.linspace(0, 1, H)[:, None, None]
-    shade = np.clip(0.86 - xs * 1.2, 0, 0.86) + np.clip((ys - 0.45) * 1.1, 0, 0.6)
-    a = a * (1 - np.clip(shade, 0, 0.9)) + np.array([8, 6, 4]) * np.clip(shade, 0, 0.9)
-    img = Image.fromarray(a.astype(np.uint8))
-    d = ImageDraw.Draw(img)
-    def ttf(name, size, wght):
-        f = ImageFont.truetype(str(FONTS / f'{name}.ttf'), size)
-        try: f.set_variation_by_axes([wght])
-        except Exception: pass
-        return f
-    # logo or a lettered mark
-    if logo and (SITE / logo).exists():
-        lg = Image.open(SITE / logo).convert('RGBA'); lg.thumbnail((84, 84))
-        img.paste(lg, (56, 52), lg)
-    else:
-        d.ellipse((56, 52, 140, 136), outline=CORAL, width=3)
-        f = ttf('Cormorant', 34, 600)
-        tw = d.textlength(mark, font=f); d.text((98 - tw / 2, 72), mark, font=f, fill=CREAM)
-    d.text((58, 300), eyebrow.upper(), font=ttf('Jost', 22, 500), fill=SAND, spacing=4)
-    f_name = ttf('Cormorant', 76, 500)
-    d.text((54, 330), name, font=f_name, fill=CREAM)
-    # the line, wrapped to two lines
-    f_line = ttf('Jost', 28, 350)
-    words, lines, cur = line.split(), [], ''
-    for wd in words:
-        t = (cur + ' ' + wd).strip()
-        if d.textlength(t, font=f_line) > 560 and cur: lines.append(cur); cur = wd
-        else: cur = t
-    lines.append(cur)
-    for i, ln in enumerate(lines[:2]):
-        d.text((58, 428 + i * 40), ln, font=f_line, fill=(255, 251, 217, 230))
-    # read more
-    f_more = ttf('Jost', 20, 500)
-    more = 'READ THE STORY'
-    mx = W - 92 - d.textlength(more, font=f_more)
-    d.text((mx, H - 62), more, font=f_more, fill=CORAL)
-    # the arrow, drawn (the typeface has no arrow glyph)
-    ay = H - 49; ax = W - 80
-    d.line((ax, ay, ax + 26, ay), fill=CORAL, width=3)
-    d.line((ax + 17, ay - 8, ax + 26, ay, ax + 17, ay + 8), fill=CORAL, width=3, joint='curve')
-    # rounded corners on transparency, with a hairline
-    mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, W - 1, H - 1), 28, fill=255)
-    out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.paste(img, (0, 0), mask)
-    ImageDraw.Draw(out).rounded_rectangle((0, 0, W - 1, H - 1), 28, outline=(255, 251, 217, 40), width=2)
-    out.save(OUT / f'card-{slug}.webp', 'WEBP', quality=86, method=6)
-
-CARDS = [
-    ('vesper', 'VESPER', 'A desktop AI whose memory outlives every model it runs on.', 'AI · 2026', 'world-03-galaxy', 0.67, 'public/projects/vesper/mark.webp', None),
-    ('archonec', 'ARCHONEC', 'An attendance check-in that grew into a whole HR system.', 'Systems · team PFE', 'world-03-planet', 0.72, 'public/projects/archonec/logo.png', None),
-    ('aegis-numen', 'AEGIS / NUMEN', 'Two generations of an assistant that never leaves the machine.', 'AI · local agents', 'world-03-nebula', 0.68, 'public/projects/aegis-numen/logo.png', None),
-    ('noorixis', 'NOORIXIS', 'A marketing department made of AI agents, with a human holding the keys.', 'AI · multi-agent', 'world-03-cluster', 0.66, 'public/projects/noorixis/logo.png', None),
-    ('software-keys-hq', 'Software Keys HQ', 'A licence-key business I co-founded and engineer.', 'Products · live', 'world-03-binary', 0.7, 'public/projects/software-keys-hq/logo.png', None),
-    ('accurency', 'Accurency', 'Face check-in on an ordinary CPU: my first major project.', 'Vision · 2025', 'world-03-eye', 0.66, None, 'AC'),
-]
-
 # ---------------------------------------------------------------- 4. the constellation
 def constellation():
     W, H = 1600, 760
@@ -275,13 +209,10 @@ def constellation():
 (OUT / 'banner.svg').write_text(banner())
 (OUT / 'button-journey.svg').write_text(button('ENTER THE JOURNEY', True))
 (OUT / 'button-stories.svg').write_text(button('READ THE STORIES', False))
-(OUT / 'label-sky.svg').write_text(label('PROJECTS, AS PLACES IN THE SKY'))
 (OUT / 'label-knowledge.svg').write_text(label('WHAT I KEEP LEARNING'))
 # GitHub's light theme: darker ink so the titles stay readable on white
-(OUT / 'label-sky-light.svg').write_text(label('PROJECTS, AS PLACES IN THE SKY', ink='#7a4a22', line='#a8784a'))
 (OUT / 'label-knowledge-light.svg').write_text(label('WHAT I KEEP LEARNING', ink='#7a4a22', line='#a8784a'))
 (OUT / 'constellation.svg').write_text(constellation())
-for c in CARDS:
-    card(*c)
+# the project cards and the PROJECTS label are built by scripts/cards.py
 for f in sorted(OUT.iterdir()):
     print(f'{f.name:28} {f.stat().st_size // 1024} KB')
