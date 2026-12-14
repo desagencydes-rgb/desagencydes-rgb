@@ -9,6 +9,8 @@ screen of the project in a window, and the project's colours and type.
 Needs: Pillow, PyMuPDF (for the SVG sources), fonttools. Fonts (OFL): Inter.ttf, JetBrainsMono.ttf
 in --fonts; Futura and Didot from macOS (--system-fonts).
 The twinsite checkout must be on the platform-integration branch.
+--extra holds what is not in those folders: noorixis/gen_*.png (images the NOORIXIS agents made,
+from the NOORIXIS repository's data/exports) and accurency-s1.png (the second screen of accurency.vercel.app).
 """
 import argparse, io, pathlib, random, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
@@ -18,6 +20,7 @@ ap = argparse.ArgumentParser()
 for a in ('playbook', 'timelab', 'koinesis', 'twinsite', 'fonts'):
     ap.add_argument('--' + a, required=True)
 ap.add_argument('--system-fonts', default='/System/Library/Fonts/Supplemental')
+ap.add_argument('--extra', required=True, help='folder with noorixis/gen_*.png from the NOORIXIS repo and accurency-*.png screenshots of accurency.vercel.app')
 ap.add_argument('--only', default='', help='comma-separated slugs')
 args = ap.parse_args()
 PB = pathlib.Path(args.playbook) / 'public/projects'
@@ -25,6 +28,7 @@ TL = pathlib.Path(args.timelab) / 'docs'
 KO = pathlib.Path(args.koinesis) / 'assets/readme'
 TW = pathlib.Path(args.twinsite) / 'docs/pitch/assets'
 FONTS, SYS = pathlib.Path(args.fonts), pathlib.Path(args.system_fonts)
+EX = pathlib.Path(args.extra)
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'assets'
 
 R = 2.4  # every size below is in card units; the card is drawn R times larger, then saved at 1.2x
@@ -52,6 +56,15 @@ def load(p, width=1600):
         im = Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGBA')
         return im
     return Image.open(p).convert('RGBA')
+
+def collage(paths, w=2400, h=1350):
+    """a grid of the project's own images, used as its background"""
+    n = len(paths); cols = 2 if n <= 4 else 3; rows = (n + cols - 1) // cols
+    cw, ch = w // cols, h // rows
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 255))
+    for i, p in enumerate(paths):
+        out.paste(cover(load(p), cw, ch), ((i % cols) * cw, (i // cols) * ch))
+    return out
 
 def flat(im, bg):
     b = Image.new('RGBA', im.size, bg + (255,)); b.alpha_composite(im); return b.convert('RGB')
@@ -118,7 +131,7 @@ def card(c, W=1000, H=560, text_w=380, win=(468, 122, 600), sizes=(19, 56, 27, 1
     dark = c['dark']; acc = rgb(c['accent']); base = rgb(c['base'])
     ink = (255, 255, 255) if dark else rgb('#141826'); sub = rgb(c.get('sub', '#d5d9e4' if dark else '#4d5468'))
     # 1. background: the project's own image, blurred and washed in its colour
-    bg = flat(load(c['bg']), base)
+    bg = flat(collage(c['bg']) if isinstance(c['bg'], list) else load(c['bg']), base)
     bg = cover(bg, Wp, Hp, *c.get('bg_focus', (0.5, 0.5))).filter(ImageFilter.GaussianBlur(u(c.get('blur', 7)))).convert('RGBA')
     bg.alpha_composite(Image.new('RGBA', (Wp, Hp), base + (c.get('wash', 90),)))
     bg.alpha_composite(grad(Wp, Hp, base, [(0, 225), (0.36, 190), (0.62, 30), (1, 0)]))
@@ -194,13 +207,13 @@ CARDS = [
          shot_crop=(0.0, 0.18, 1.0, 0.82), logo=PB / 'aegis-numen/logo.png'),
     dict(slug='noorixis', name='NOORIXIS', eyebrow='AI · multi-agent', font='inter-bold', dark=True,
          line='A marketing department made of AI agents, with a human holding the keys.', accent='#e04ef0', base='#141c3c', cta=STORY,
-         bg=PB / 'noorixis/gate.webp', blur=8, wash=40, shot=PB / 'noorixis/gate.webp', shot_focus=(0.5, 0.45), logo=PB / 'noorixis/logo.png'),
+         bg=[EX / f'noorixis/gen_{k}.png' for k in ('3c47645b', 'ae9df493', 'b343de36', 'da412721', '70e99e36', 'c9d562dc')], blur=3, wash=120, shot=PB / 'noorixis/gate.webp', shot_focus=(0.5, 0.45), logo=PB / 'noorixis/logo.png'),
     dict(slug='software-keys-hq', name='Software Keys HQ', eyebrow='Products · live', font='inter-bold', dark=False,
          line='A licence-key business I co-founded and engineer.', accent='#1d63e0', base='#eaf2fd', sub='#4b5a74', wash=175, cta=STORY,
          bg=PB / 'software-keys-hq/shop.webp', blur=5, shot=PB / 'software-keys-hq/home.webp', logo=PB / 'software-keys-hq/logo.png'),
     dict(slug='accurency', name='Accurency', eyebrow='Vision · 2025', font='futura', dark=True,
          line='Face check-in on an ordinary CPU: my first major project.', accent='#3ddc97', base='#020304', cta=STORY,
-         bg=PB / 'accurency/landing.webp', bg_focus=(0.5, 0.5), blur=3, wash=20, shot=PB / 'accurency/landing.webp', shot_focus=(0.5, 0.5)),
+         bg=PB / 'accurency/landing.webp', bg_focus=(0.5, 0.5), blur=3, wash=20, shot=EX / 'accurency-s1.png', shot_crop=(0.07, 0.08, 0.93, 1.0), win=(472, 120, 496), win_h=380),
 ]
 
 # ---------------------------------------------------------------- the PROJECTS label, cut from the Jost glyphs of the old label
@@ -255,6 +268,6 @@ if __name__ == '__main__':
         if c['slug'] == 'timelab':
             card(c, W=1400, H=560, text_w=470, win=(590, 92, 900), sizes=(19, 64, 26, 18))
         else:
-            card(c)
+            card(c, win=c.get('win', (468, 122, 600)))
         print('card', c['slug'])
     write_labels()
