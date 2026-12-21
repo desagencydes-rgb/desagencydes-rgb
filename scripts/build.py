@@ -27,7 +27,7 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / 'assets'
 OUT.mkdir(exist_ok=True)
 
 CREAM, SAND, CORAL, INK = '#fffbd9', '#d4b077', '#f57e5c', '#0b0907'
-URL = 'https://the-playbook-sigma-swart.vercel.app'
+URL = 'https://playbook.rayaneelhadi.dev'
 
 # ---------------------------------------------------------------- text as paths
 _fonts = {}

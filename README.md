@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://the-playbook-sigma-swart.vercel.app"><img src="assets/banner.svg" width="100%" alt="Consistent Success Formula: Ideas, Systems, Impact"></a>
+  <a href="https://playbook.rayaneelhadi.dev"><img src="assets/banner.svg" width="100%" alt="Consistent Success Formula: Ideas, Systems, Impact"></a>
 </p>
 
 <p align="center">
@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://the-playbook-sigma-swart.vercel.app"><img src="assets/button-journey.svg" height="54" alt="Enter the journey"></a>
+  <a href="https://playbook.rayaneelhadi.dev"><img src="assets/button-journey.svg" height="54" alt="Enter the journey"></a>
   &nbsp;
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog"><img src="assets/button-stories.svg" height="54" alt="Read the stories"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog"><img src="assets/button-stories.svg" height="54" alt="Read the stories"></a>
 </p>
 
 <br>
@@ -26,27 +26,27 @@
 </p>
 
 <p align="center">
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog/vesper"><img src="assets/card-vesper.webp" width="49%" alt="VESPER: a desktop AI whose memory outlives every model it runs on"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog/vesper"><img src="assets/card-vesper.webp" width="49%" alt="VESPER: a desktop AI whose memory outlives every model it runs on"></a>
   <a href="https://github.com/hakim-AI-hub-88/AstroWinners-TwinSite/tree/platform-integration"><img src="assets/card-twinsite.webp" width="49%" alt="TwinSite, NASA Space Apps 2026 with team AstroWinners: finds places on Earth that resemble a site on Mars or the Moon, and explains every difference"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/desagencydes-rgb/KOINESIS-showcase"><img src="assets/card-koinesis.webp" width="49%" alt="KOINESIS: eight evolving agents invent a shared code in a noisy signalling game, with no backprop. A research simulation in C11"></a>
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog/archonec"><img src="assets/card-archonec.webp" width="49%" alt="ARCHONEC: an attendance check-in that grew into a whole HR system"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog/archonec"><img src="assets/card-archonec.webp" width="49%" alt="ARCHONEC: an attendance check-in that grew into a whole HR system"></a>
 </p>
 
 <p align="center">
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog/aegis-numen"><img src="assets/card-aegis-numen.webp" width="49%" alt="AEGIS / NUMEN: two generations of an assistant that never leaves the machine"></a>
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog/noorixis"><img src="assets/card-noorixis.webp" width="49%" alt="NOORIXIS: a marketing department made of AI agents, with a human holding the keys"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog/aegis-numen"><img src="assets/card-aegis-numen.webp" width="49%" alt="AEGIS / NUMEN: two generations of an assistant that never leaves the machine"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog/noorixis"><img src="assets/card-noorixis.webp" width="49%" alt="NOORIXIS: a marketing department made of AI agents, with a human holding the keys"></a>
 </p>
 
 <p align="center">
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog/software-keys-hq"><img src="assets/card-software-keys-hq.webp" width="49%" alt="Software Keys HQ: a licence-key business I co-founded and engineer"></a>
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog/accurency"><img src="assets/card-accurency.webp" width="49%" alt="Accurency: face check-in on an ordinary CPU, my first major project"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog/software-keys-hq"><img src="assets/card-software-keys-hq.webp" width="49%" alt="Software Keys HQ: a licence-key business I co-founded and engineer"></a>
+  <a href="https://playbook.rayaneelhadi.dev/blog/accurency"><img src="assets/card-accurency.webp" width="49%" alt="Accurency: face check-in on an ordinary CPU, my first major project"></a>
 </p>
 
 <p align="center">
-  <a href="https://the-playbook-sigma-swart.vercel.app/blog">All eighteen projects, each with its full story &rarr;</a>
+  <a href="https://playbook.rayaneelhadi.dev/blog">All eighteen projects, each with its full story &rarr;</a>
 </p>
 
 <br>
